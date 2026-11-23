@@ -36,6 +36,18 @@ static inline int strcmp(const char *string_a, const char *string_b)
     return 0;
 }
 
+static inline int strcmp_l(const char *string_a, const char *string_b, const int len)
+{
+    int len_string_a = strlen(string_a);
 
+    for (int i = 0; i < ((len < len_string_a) ? len : len_string_a); i++)
+    {
+        if (string_a[i] != string_b[i])
+        {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 #endif

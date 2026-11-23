@@ -47,6 +47,8 @@ u8int keyboard_scan_code_to_ascii(u8int scan_code)
         return '=';
     case 0x0E:
         return '\b'; // Backspace
+    case 0x0F:
+        return '\t';    
     // Top letter row
     case 0x10:
         return 'q';

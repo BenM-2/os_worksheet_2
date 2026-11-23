@@ -52,7 +52,7 @@ void tui_keyboard_callback(const u32int interrupt)
         {
             continue;
         }
-
+        
         switch (ascii)
         {
         case '\b': // case backspace
@@ -60,6 +60,9 @@ void tui_keyboard_callback(const u32int interrupt)
             break;
         case '\n': // case backspace
             callbacks.on_newline();
+            break;
+        case '\t':
+            callbacks.on_tab();
             break;
 
         default: // normal ascii char

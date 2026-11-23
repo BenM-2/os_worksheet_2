@@ -31,6 +31,7 @@ void tui_start();
 void on_backspace();
 void on_newline();
 void on_char(const char ascii);
+void on_tab();
 void write_path();
 
 //------------------------------------------------------------------------------
@@ -47,6 +48,7 @@ void tui_start()
         .on_backspace = on_backspace,
         .on_newline = on_newline,
         .on_char = on_char,
+        .on_tab = on_tab,
     };
     tui_init_cb(&TUI_cb);
 
@@ -119,8 +121,8 @@ void on_newline()
     }
 
     argv[argc] = 0;
-    
-    FB_write_DEBUG_string(buf,buf_len);
+
+    FB_write_DEBUG_string(buf, buf_len);
 
     int cmd_length = sizeof(TUI_app_table) / sizeof(TUI_app_table[0]);
     for (int i = 0; i < cmd_length; i++)
@@ -147,6 +149,31 @@ void on_char(const char ascii)
     // Add the new character to the display
     set_CHAR_CELL_INDEX(ascii, FB_get_cursor());
     increment_cursor();
+}
+
+void on_tab()
+{
+    int buf_len = 0;
+    char buf[256];
+    // Readline
+    int fb_index = FB_get_cursor();
+    FrameBuffer *fb = (FrameBuffer *)FRAME_BUFFER_START;
+    for (int i = FB_CMD_START_INDEX; i < fb_index; i++)
+    {
+        buf[buf_len] = fb[i].asci_char;
+        buf_len++;
+    }
+
+    int cmd_length = sizeof(TUI_app_table) / sizeof(TUI_app_table[0]);
+    for (int i = 0; i < cmd_length; i++)
+    {
+        if ((strcmp_l(buf, TUI_app_table[i].cmd, buf_len)) == 0)
+        {
+            FB_move_cursor(FB_CMD_START_INDEX);
+            FB_write_string(TUI_app_table[i].cmd, strlen(TUI_app_table[i].cmd));
+            break;
+        }
+    }
 }
 
 void write_path()
