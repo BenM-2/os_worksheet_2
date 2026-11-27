@@ -1,0 +1,2 @@
+
+#define ABOUT_STR()

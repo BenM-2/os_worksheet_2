@@ -224,8 +224,6 @@ int kernel_main(unsigned int ebx)
 
     page_init(boot_vars, mbinfo);
 
-    
-
     interrupts_install_idt();
 
     // FB_write_DEBUG_string("TEST",4);
@@ -257,6 +255,20 @@ int kernel_main(unsigned int ebx)
     // }
     // process_enter(proc);
 
+    const char *msg;
+
+    if (!(mbinfo->flags & (1 << 12)))
+        msg = "NO FB INFO (bit12=0)";
+    else if (mbinfo->framebuffer_type == 0)
+        msg = "FB: INDEXED";
+    else if (mbinfo->framebuffer_type == 1)
+        msg = "FB: RGB";
+    else if (mbinfo->framebuffer_type == 2)
+        msg = "FB: EGA TEXT";
+    else
+        msg = "FB: UNKNOWN TYPE";
+
+    FB_write_string((char *)msg, strlen(msg));
 
     return ebx;
 }

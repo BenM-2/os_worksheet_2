@@ -55,6 +55,18 @@ qemu_run_curses: | iso
 	-no-reboot \
 	-D logQ.txt
 
+qemu_run_gui: | iso
+	qemu-system-i386 -display sdl \
+	-monitor telnet::45454,server,nowait \
+	-chardev stdio,id=char0 \
+	-serial chardev:char0 \
+	-boot d \
+	-cdrom os.iso \
+	-m 32 \
+	-no-reboot \
+	-accel tcg
+
+
 telnet:
 	telnet localhost 45454
 

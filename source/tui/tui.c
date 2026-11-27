@@ -24,6 +24,7 @@
 static const char *const PATH = "~:>";
 static int FB_CMD_START_INDEX = 0;
 
+static int tab_count = 0;
 //------------------------------------------------------------------------------
 // Function Declarations
 void screen_init();
@@ -152,7 +153,7 @@ void on_char(const char ascii)
 }
 
 void on_tab()
-{
+{   
     int buf_len = 0;
     char buf[256];
     // Readline
@@ -167,12 +168,22 @@ void on_tab()
     int cmd_length = sizeof(TUI_app_table) / sizeof(TUI_app_table[0]);
     for (int i = 0; i < cmd_length; i++)
     {
+        // if (tab_count == 2)
+        // {
+        //     tab_count = 0;
+        //     char * help = "help";
+        //     TUI_app_table[TUI_HELP].cmd_cb(1,&help);
+        //     break;
+        // }
         if ((strcmp_l(buf, TUI_app_table[i].cmd, buf_len)) == 0)
         {
+            tab_count = 0;
             FB_move_cursor(FB_CMD_START_INDEX);
             FB_write_string(TUI_app_table[i].cmd, strlen(TUI_app_table[i].cmd));
             break;
         }
+        tab_count++;
+
     }
 }
 
