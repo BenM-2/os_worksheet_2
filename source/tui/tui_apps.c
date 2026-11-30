@@ -88,6 +88,20 @@ ERR_t TUI_CMD_bg(const int argc, char *argv[])
         }
     }
 
+    if ((strcmp(argv[1], "-h"))==0)
+    {
+        FB_set_cursor_newline();
+        FB_write_string("Color Options: ", strlen("Color Options: "));
+        FB_set_cursor_newline();
+        for (int color = 0; color < cap; color++)
+        {
+            FB_write_string(TUI_CMD_bg_opts[color].opt_str, strlen(TUI_CMD_bg_opts[color].opt_str));
+            FB_set_BG_CELL_INDEX(TUI_CMD_bg_opts[color].opt_value,FB_get_cursor());
+            FB_set_cursor_newline();
+        }
+        return ERR_NONE;
+    }
+
     FB_set_cursor_newline();
     FB_write_string(usage_msg, strlen(usage_msg));
     FB_set_cursor_newline();
@@ -116,6 +130,22 @@ ERR_t TUI_CMD_fg(const int argc, char *argv[])
             return ERR_NONE;
         }
     }
+
+    if ((strcmp(argv[1], "-h"))==0)
+    {
+        FB_set_cursor_newline();
+        FB_write_string("Color Options: ", strlen("Color Options: "));
+        FB_set_cursor_newline();
+        for (int color = 0; color < cap; color++)
+        {
+            FB_write_string(TUI_CMD_fg_opts[color].opt_str, strlen(TUI_CMD_fg_opts[color].opt_str));
+            FB_set_CHAR_CELL_INDEX('A',FB_get_cursor());
+            FB_set_FG_CELL_INDEX(TUI_CMD_bg_opts[color].opt_value,FB_get_cursor());
+            FB_set_cursor_newline();
+        }
+        return ERR_NONE;
+    }
+
     FB_set_cursor_newline();
     FB_write_string(usage_msg, strlen(usage_msg));
     FB_set_cursor_newline();
@@ -126,6 +156,8 @@ ERR_t TUI_CMD_clear(__attribute__((unused)) const int argc, __attribute__((unuse
 {
     FB_move_cursor(0);
     FB_set_CHAR_ALL(' ');
+    FB_set_BG_ALL(BLACK);
+    FB_set_FG_ALL(WHITE);
     return ERR_NONE;
 }
 
@@ -139,7 +171,6 @@ ERR_t TUI_CMD_help(__attribute__((unused)) const int argc, __attribute__((unused
         {
             FB_set_cursor_newline();
             FB_write_string(TUI_app_table[i].usage, strlen(TUI_app_table[i].usage));
-            
         }
         FB_set_cursor_newline();
         return ERR_NONE;

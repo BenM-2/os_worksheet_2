@@ -123,6 +123,14 @@ void on_newline()
 
     argv[argc] = 0;
 
+    if (buf_len == 0)
+    {
+        FB_set_cursor_newline();
+        write_path();
+        update_FB_CMD_START_INDEX();
+        return;
+    }
+
     FB_write_DEBUG_string(buf, buf_len);
 
     int cmd_length = sizeof(TUI_app_table) / sizeof(TUI_app_table[0]);
@@ -153,7 +161,7 @@ void on_char(const char ascii)
 }
 
 void on_tab()
-{   
+{
     int buf_len = 0;
     char buf[256];
     // Readline
@@ -183,7 +191,6 @@ void on_tab()
             break;
         }
         tab_count++;
-
     }
 }
 
