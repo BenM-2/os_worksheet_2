@@ -197,6 +197,17 @@ int k_malloc_test(void)
     return fails;
 }
 
+void CB_NUM1(const u32int interrupt)
+{
+    FB_write_string("CB NUM: ", strlen("CB NUM: "));
+    char buf[2];
+    buf[0] = interrupt;
+    buf[1] = '\0';
+    FB_write_string(buf,strlen(buf));
+}
+
+
+
 int kernel_main(unsigned int ebx)
 {
     multiboot_info_t *mbinfo = (multiboot_info_t *)ebx;
@@ -226,6 +237,12 @@ int kernel_main(unsigned int ebx)
 
     interrupts_install_idt();
 
+    Interrupt_callbacks x = {
+        .keyboard_event=CB_NUM1, 
+        .syscall_event=syscall_handler
+    };
+    interrupts_cb_config(&x);
+
     // FB_write_DEBUG_string("TEST",4);
 
     enable_hardware_interrupts();
@@ -241,34 +258,34 @@ int kernel_main(unsigned int ebx)
 
     tui_start();
 
-    // multiboot_module_t *modules = (multiboot_module_t *)(mbinfo->mods_addr + KERNEL_VIRTUAL_BASE);
-    // // call_module_t start_progam = (call_module_t)modules[0].mod_start;
+    multiboot_module_t *modules = (multiboot_module_t *)(mbinfo->mods_addr + KERNEL_VIRTUAL_BASE);
+    // call_module_t start_progam = (call_module_t)modules[0].mod_start;
 
-    // usize mod_start = (usize)(call_module_t)modules[0].mod_start;
-    // usize mod_end = (usize)(call_module_t)modules[0].mod_end;
+    usize mod_start = (usize)(call_module_t)modules[0].mod_start;
+    usize mod_end = (usize)(call_module_t)modules[0].mod_end;
 
-    // process_t *proc = process_create(mod_start, mod_end);
-    // if (!proc)
-    // {
-    //     FB_write_DEBUG_string("FAILED_PROC", strlen("FAILED_PROC"));
-    //     panic();
-    // }
-    // process_enter(proc);
+    process_t *proc = process_create(mod_start, mod_end);
+    if (!proc)
+    {
+        FB_write_DEBUG_string("FAILED_PROC", strlen("FAILED_PROC"));
+        panic();
+    }
+    process_enter(proc);
 
-    const char *msg;
+    // const char *msg;
 
-    if (!(mbinfo->flags & (1 << 12)))
-        msg = "NO FB INFO (bit12=0)";
-    else if (mbinfo->framebuffer_type == 0)
-        msg = "FB: INDEXED";
-    else if (mbinfo->framebuffer_type == 1)
-        msg = "FB: RGB";
-    else if (mbinfo->framebuffer_type == 2)
-        msg = "FB: EGA TEXT";
-    else
-        msg = "FB: UNKNOWN TYPE";
+    // if (!(mbinfo->flags & (1 << 12)))
+    //     msg = "NO FB INFO (bit12=0)";
+    // else if (mbinfo->framebuffer_type == 0)
+    //     msg = "FB: INDEXED";
+    // else if (mbinfo->framebuffer_type == 1)
+    //     msg = "FB: RGB";
+    // else if (mbinfo->framebuffer_type == 2)
+    //     msg = "FB: EGA TEXT";
+    // else
+    //     msg = "FB: UNKNOWN TYPE";
 
-    FB_write_string((char *)msg, strlen(msg));
+    // FB_write_string((char *)msg, strlen(msg));
 
     return ebx;
 }

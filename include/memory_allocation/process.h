@@ -29,6 +29,7 @@ int process_alloc_frame(process_t *proc, usize bin_size);
 void process_load_binary(process_t *proc, usize mod_start, usize mod_end);
 int process_map(process_t *proc);
 void asm_enter_user_mode(u32int pd_phys, u32int entry, u32int user_esp);
+void iretd_asm_call();
 process_t *process_create(usize mod_start, usize mod_end);
 void process_enter(const process_t *proc);
 

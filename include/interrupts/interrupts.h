@@ -20,13 +20,13 @@ struct IDTDescriptor
 }__attribute__((packed));
 struct cpu_state
 {
-    u32int eax;
-    u32int ebx;
-    u32int ecx;
-    u32int edx;
-    u32int ebp;
-    u32int esi;
     u32int edi;
+    u32int esi;
+    u32int ebp;
+    u32int edx;
+    u32int ecx;
+    u32int ebx;
+    u32int eax;
 }__attribute__((packed));
 struct stack_state
 {

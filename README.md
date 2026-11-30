@@ -527,3 +527,5 @@ These are accepted trade-offs of the current design or work still to be done.
 - The keyboard callback is registered in `tui_start()`, after interrupts are enabled, so a key press during the self-tests would call an unset callback.
 - `bg`/`fg` print "use `bg -h`", but `-h` is not implemented.
 - The VFS in `file_system.c` is not compiled.
+
+nasm -f bin modules/program.asm -o iso/modules/program

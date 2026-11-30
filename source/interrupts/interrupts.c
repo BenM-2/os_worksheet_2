@@ -94,7 +94,11 @@ void interrupts_install_idt()
 
 void interrupts_cb_config(const Interrupt_callbacks *const callbacks_)
 {
-    callbacks = *callbacks_;
+    if (callbacks_->keyboard_event)
+        callbacks.keyboard_event = callbacks_->keyboard_event;
+
+    if (callbacks_->syscall_event)
+        callbacks.syscall_event = callbacks_->syscall_event;
 }
 
 void interrupt_handler(__attribute__((unused)) struct cpu_state cpu, u32int interrupt, __attribute__((unused)) struct stack_state stack)
@@ -104,6 +108,9 @@ void interrupt_handler(__attribute__((unused)) struct cpu_state cpu, u32int inte
     {
     case INTERRUPTS_KEYBOARD:
         callbacks.keyboard_event(interrupt);
+        break;
+    case INTERRUPTS_SYSCALL:
+        callbacks.syscall_event(interrupt,cpu.eax);
         break;
     default:
         break;

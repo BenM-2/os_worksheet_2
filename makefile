@@ -53,7 +53,8 @@ qemu_run_curses: | iso
 	-m 32 \
 	-d cpu \
 	-no-reboot \
-	-D logQ.txt
+	-D logQ.txt \
+	-accel tcg
 
 qemu_run_gui: | iso
 	qemu-system-i386 -display sdl \

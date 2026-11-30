@@ -10,6 +10,7 @@
 //------------------------------------------------------------------------------
 // Includes
 #include "type.h"
+#include "interrupts.h"
 
 //------------------------------------------------------------------------------
 // Definitions
@@ -17,6 +18,7 @@
 typedef struct
 {
     void (*keyboard_event)(const u32int interrupt);
+    void (*syscall_event)(const u32int interrupt,const u32int eax);
 } Interrupt_callbacks;
 
 #endif
