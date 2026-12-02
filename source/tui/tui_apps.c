@@ -10,6 +10,7 @@
 #include "framebuffer.h"
 #include "kstring.h"
 #include "io.h"
+#include "kmem.h"
 
 //------------------------------------------------------------------------------
 // Function Declarations
@@ -19,6 +20,8 @@ ERR_t TUI_CMD_clear(const int argc, char *argv[]);
 
 //------------------------------------------------------------------------------
 // Function Implementations
+
+Process process_arr[1];
 
 typedef struct
 {
@@ -88,7 +91,7 @@ ERR_t TUI_CMD_bg(const int argc, char *argv[])
         }
     }
 
-    if ((strcmp(argv[1], "-h"))==0)
+    if ((strcmp(argv[1], "-h")) == 0)
     {
         FB_set_cursor_newline();
         FB_write_string("Color Options: ", strlen("Color Options: "));
@@ -96,7 +99,7 @@ ERR_t TUI_CMD_bg(const int argc, char *argv[])
         for (int color = 0; color < cap; color++)
         {
             FB_write_string(TUI_CMD_bg_opts[color].opt_str, strlen(TUI_CMD_bg_opts[color].opt_str));
-            FB_set_BG_CELL_INDEX(TUI_CMD_bg_opts[color].opt_value,FB_get_cursor());
+            FB_set_BG_CELL_INDEX(TUI_CMD_bg_opts[color].opt_value, FB_get_cursor());
             FB_set_cursor_newline();
         }
         return ERR_NONE;
@@ -131,7 +134,7 @@ ERR_t TUI_CMD_fg(const int argc, char *argv[])
         }
     }
 
-    if ((strcmp(argv[1], "-h"))==0)
+    if ((strcmp(argv[1], "-h")) == 0)
     {
         FB_set_cursor_newline();
         FB_write_string("Color Options: ", strlen("Color Options: "));
@@ -139,8 +142,8 @@ ERR_t TUI_CMD_fg(const int argc, char *argv[])
         for (int color = 0; color < cap; color++)
         {
             FB_write_string(TUI_CMD_fg_opts[color].opt_str, strlen(TUI_CMD_fg_opts[color].opt_str));
-            FB_set_CHAR_CELL_INDEX('A',FB_get_cursor());
-            FB_set_FG_CELL_INDEX(TUI_CMD_bg_opts[color].opt_value,FB_get_cursor());
+            FB_set_CHAR_CELL_INDEX('A', FB_get_cursor());
+            FB_set_FG_CELL_INDEX(TUI_CMD_bg_opts[color].opt_value, FB_get_cursor());
             FB_set_cursor_newline();
         }
         return ERR_NONE;
@@ -202,5 +205,32 @@ ERR_t TUI_CMD_help(__attribute__((unused)) const int argc, __attribute__((unused
 ERR_t TUI_CMD_shutdown(__attribute__((unused)) const int argc, __attribute__((unused)) char *argv[])
 {
     shutdown();
+    return ERR_NONE;
+}
+
+ERR_t TUI_CMD_Proc(const int argc, char *argv[])
+{
+    if (argc != 2 || strcmp(argv[1], "-h") == 0)
+    {
+        FB_set_cursor_newline();
+        FB_write_string(TUI_app_table[TUI_RUN].usage, strlen(TUI_app_table[TUI_RUN].usage));
+        FB_set_cursor_newline();
+        return ERR_GENERIC;
+    }
+
+    if (argc == 2)
+    {
+        // Cache screen To be returned after process runs
+        FrameBuffer cache[FB_MAX_COL * FB_MAX_ROW];
+        memcpy(cache,FRAME_BUFFER_START,FB_MAX_COL * FB_MAX_ROW);
+
+        process_arr[0].process_enter(process_arr[0].proc);
+        
+        
+        memcpy(FRAME_BUFFER_START,cache,FB_MAX_COL * FB_MAX_ROW);
+
+
+    }
+
     return ERR_NONE;
 }

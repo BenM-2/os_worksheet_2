@@ -14,6 +14,7 @@
 #include "kmem.h"
 #include "process.h"
 #include "io.h"
+#include "syscalls.h"
 
 /**
  * @brief Allocation bitmap: one bit per `4 KiB` physical frame (1 = used) (0 = free)
@@ -698,6 +699,8 @@ process_t *process_create(usize mod_start, usize mod_end)
     return proc;
 }
 
+
+extern char user_kernel_stack_top[];
 /**
  * @brief Switches to a process's address space and enters user mode.
  *
@@ -705,5 +708,6 @@ process_t *process_create(usize mod_start, usize mod_end)
  */
 void process_enter(const process_t *proc)
 {
+    tss_set_kernel_stack((u32int)user_kernel_stack_top);
     asm_enter_user_mode(proc->pd_phys, proc->entry, proc->user_esp);
 }

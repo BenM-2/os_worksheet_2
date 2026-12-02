@@ -256,7 +256,7 @@ int kernel_main(unsigned int ebx)
     FB_write_string("Test End", strlen("Test End"));
     FB_set_cursor_newline();
 
-    tui_start();
+    
 
     multiboot_module_t *modules = (multiboot_module_t *)(mbinfo->mods_addr + KERNEL_VIRTUAL_BASE);
     // call_module_t start_progam = (call_module_t)modules[0].mod_start;
@@ -272,6 +272,9 @@ int kernel_main(unsigned int ebx)
     }
     process_enter(proc);
 
+
+    tui_start();
+    tui_add_process(process_enter,proc);
     // const char *msg;
 
     // if (!(mbinfo->flags & (1 << 12)))

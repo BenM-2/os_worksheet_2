@@ -25,6 +25,7 @@ static const char *const PATH = "~:>";
 static int FB_CMD_START_INDEX = 0;
 
 static int tab_count = 0;
+extern Process process_arr[1];
 //------------------------------------------------------------------------------
 // Function Declarations
 void screen_init();
@@ -206,4 +207,11 @@ void screen_init()
     set_CHAR_ALL(' ');
 
     move_cursor(0);
+}
+
+void tui_add_process(void (*process_enter)(const process_t *proc),const process_t *proc)
+{
+    FB_write_DEBUG_string("Process Added",strlen("Process Added"));
+    process_arr[0].process_enter = process_enter;
+    process_arr[0].proc = proc;   
 }

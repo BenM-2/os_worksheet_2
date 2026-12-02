@@ -2,9 +2,18 @@ USER_MODE_CODE_SEGMENT_SELECTOR equ 0x18 | 0x3
 USER_MODE_DATA_SEGMENT_SELECTOR equ 0x20 | 0x3
 KERNEL_DATA_SEGMENT_SELECTOR    equ 0x10        ; change if your GDT differs
 
+USER_KERNEL_STACK_SIZE          equ 8192
+
 section .bss
 saved_kernel_esp: resd 1
 saved_kernel_cr3: resd 1
+
+; Dedicated kernel stack used by the TSS (esp0) while a user process runs.
+; It must NOT overlap the stack that asm_enter_user_mode saved its context on.
+global user_kernel_stack_top
+align 16
+user_kernel_stack:     resb USER_KERNEL_STACK_SIZE
+user_kernel_stack_top:
 
 section .text
 global asm_enter_user_mode
