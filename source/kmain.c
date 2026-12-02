@@ -19,6 +19,7 @@
 #include "kstring.h"
 #include "process.h"
 #include "syscalls.h"
+#include "queue.h"
 
 // Vars / types
 // void kernel_main_start(void);
@@ -30,6 +31,7 @@ void kernel_physical_end(void);
 extern char kernel_stack_top[];
 
 typedef void (*call_module_t)(void);
+
 
 //------------------------------------------------------------------------------
 // Function Implementions
@@ -270,11 +272,15 @@ int kernel_main(unsigned int ebx)
         FB_write_DEBUG_string("FAILED_PROC", strlen("FAILED_PROC"));
         panic();
     }
-    process_enter(proc);
+    // process_enter(proc);
 
 
     tui_start();
     tui_add_process(process_enter,proc);
+    serial_write("mod_start=");
+    serial_hex(mod_start);
+    serial_write("\r\n");
+
     // const char *msg;
 
     // if (!(mbinfo->flags & (1 << 12)))

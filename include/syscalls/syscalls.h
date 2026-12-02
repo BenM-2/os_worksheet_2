@@ -6,6 +6,7 @@
 #ifndef SYSCALLS_H
 #define SYSCALLS_H
 
+#include "interrupts.h"
 #include "type.h"
 
 //------------------------------------------------------------------------------
@@ -42,7 +43,7 @@ typedef struct __attribute__((packed))
 } TSS;
 
 void tss_set_kernel_stack(u32int esp0);
-void syscall_handler(const u32int interrupt,const u32int eax);
+void syscall_handler(const u32int interrupt,struct cpu_state *cpu);
 void asm_return_to_kernel(void);
 
 #endif

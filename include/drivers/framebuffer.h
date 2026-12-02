@@ -85,6 +85,7 @@ void FB_scroll();
 void FB_set_cursor_newline();
 int FB_get_current_row();
 void FB_write_DEBUG_string(const char *const buff, const unsigned int length);
+void FB_set_cell(const char c, const unsigned char attr, const unsigned int col, const unsigned int row);
 #ifdef NO_NAMESPACE
 // Cursor
 static inline void move_cursor(unsigned short pos)

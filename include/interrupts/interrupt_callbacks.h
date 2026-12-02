@@ -18,7 +18,7 @@
 typedef struct
 {
     void (*keyboard_event)(const u32int interrupt);
-    void (*syscall_event)(const u32int interrupt,const u32int eax);
+    void (*syscall_event)(const u32int interrupt,struct cpu_state *cpu);
 } Interrupt_callbacks;
 
 #endif

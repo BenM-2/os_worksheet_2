@@ -44,8 +44,58 @@ void lgdt_pub(struct gdt_ptr *ptr);
 
 void ltr_pub(u16int selector);
 
-static inline void serial_putc(char c) {
-    outb(0x3F8, c);
+// static inline void serial_putc(char c) {
+//     outb(0x3F8, c);
+// }
+
+
+
+
+#define COM1 0x3F8
+
+static int serial_ready(void)
+{
+    return inb(COM1 + 5) & 0x20;
+}
+
+static inline void serial_init(void)
+{
+    outb(COM1 + 1, 0x00); // disable interrupts
+    outb(COM1 + 3, 0x80); // enable DLAB
+
+    outb(COM1 + 0, 0x03); // divisor low  = 3
+    outb(COM1 + 1, 0x00); // divisor high = 0
+                          // 115200 / 3 = 38400 baud
+
+    outb(COM1 + 3, 0x03); // 8 bits, no parity, one stop bit
+    outb(COM1 + 2, 0xC7); // FIFO
+    outb(COM1 + 4, 0x0B); // IRQs enabled, RTS/DSR set
+}
+
+static inline void serial_putc(char c)
+{
+    while (!serial_ready())
+        ;
+
+    outb(COM1, c);
+}
+
+static inline void serial_write(const char *str)
+{
+    while (*str)
+        serial_putc(*str++);
+}
+
+static inline void serial_hex(u32int v)
+{
+    static const char digits[] = "0123456789ABCDEF";
+
+    serial_write("0x");
+
+    for (int i = 7; i >= 0; --i)
+    {
+        serial_putc(digits[(v >> (i * 4)) & 0xF]);
+    }
 }
 
 static inline void serial_puts(const char *s) {

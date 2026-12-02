@@ -1,7 +1,6 @@
 #ifndef INCLUDE_INTERRUPTS
 #define INCLUDE_INTERRUPTS
 #include "type.h"
-#include "interrupt_callbacks.h"
 #include "pic.h"
 struct IDT
 {
@@ -36,11 +35,15 @@ struct stack_state
     u32int eflags;
 }__attribute__((packed));
 
+#include "interrupt_callbacks.h"
+
 void interrupt_handler(struct cpu_state cpu, u32int interrupt, struct stack_state stack);
 
 void interrupts_install_idt();
 
 void interrupts_cb_config(const Interrupt_callbacks *const callbacks_);
+
+int inp_pop();
 
 // Wrappersaround ASM.
 void load_idt(u32int idt_address);

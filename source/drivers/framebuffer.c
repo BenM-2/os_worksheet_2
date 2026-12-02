@@ -259,3 +259,11 @@ void FB_write_DEBUG_string(const char *const buff, const unsigned int length)
 
     FB_move_cursor(cursor);
 }
+
+void FB_set_cell(const char c, const unsigned char attr, const unsigned int col, const unsigned int row)
+{
+    if (col >= FB_MAX_COL || row >= FB_MAX_ROW)
+        return;
+    FrameBuffer *const fb = (FrameBuffer *)FRAME_BUFFER_START;
+    fb[FB_ROW_COL_TO_INDEX(col, row)] = (FrameBuffer){.asci_char = c, .FG_BG = attr};
+}

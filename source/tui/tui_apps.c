@@ -222,12 +222,12 @@ ERR_t TUI_CMD_Proc(const int argc, char *argv[])
     {
         // Cache screen To be returned after process runs
         FrameBuffer cache[FB_MAX_COL * FB_MAX_ROW];
-        memcpy(cache,FRAME_BUFFER_START,FB_MAX_COL * FB_MAX_ROW);
+        memcpy(&cache,(FrameBuffer*)FRAME_BUFFER_START,FB_MAX_COL * FB_MAX_ROW);
 
         process_arr[0].process_enter(process_arr[0].proc);
         
         
-        memcpy(FRAME_BUFFER_START,cache,FB_MAX_COL * FB_MAX_ROW);
+        memcpy((FrameBuffer*)FRAME_BUFFER_START,&cache,FB_MAX_COL * FB_MAX_ROW);
 
 
     }

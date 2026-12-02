@@ -47,11 +47,11 @@ qemu_run_curses: | iso
 	qemu-system-i386 -display curses \
 	-monitor telnet::45454,server,nowait \
 	-chardev stdio,id=char0 \
-	-serial chardev:char0 \
+	-serial file:serial.log \
 	-boot d \
 	-cdrom os.iso \
 	-m 32 \
-	-d cpu \
+	-d int,cpu_reset \
 	-no-reboot \
 	-D logQ.txt \
 	-accel tcg
@@ -70,6 +70,9 @@ qemu_run_gui: | iso
 
 telnet:
 	telnet localhost 45454
+
+modules:
+	nasm -f bin modules/program.asm -o iso/modules/program
 
 iso: $(BOOT)kernel.elf
 	genisoimage -R \

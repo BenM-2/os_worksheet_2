@@ -12,6 +12,7 @@
 #include "framebuffer.h"
 #include "keyboard.h"
 #include "interrupt_callbacks.h"
+#include "queue.h"
 
 //------------------------------------------------------------------------------
 // Definitions
@@ -28,6 +29,33 @@ static Interrupt_callbacks callbacks; // Keep callbacks constant though differen
 struct IDTDescriptor idt_descriptors[INTERRUPTS_DESCRIPTOR_COUNT];
 struct IDT idt;
 u32int BUFFER_COUNT;
+
+
+// static u8int write_ring_data[256];
+// static u8int input_ring_data[256];
+static u8int misc_ring_data[256];
+
+
+// static Queue write_ring = {
+//     .data = write_ring_data,
+//     .dataSize = sizeof(write_ring_data),
+//     .readIndex = 0,
+//     .writeIndex = 0,
+// };
+
+// static Queue input_ring = {
+//     .data = input_ring_data,
+//     .dataSize = sizeof(input_ring_data),
+//     .readIndex = 0,
+//     .writeIndex = 0,
+// };
+
+static Queue misc_ring = {
+    .data = misc_ring_data,
+    .dataSize = sizeof(misc_ring_data),
+    .readIndex = 0,
+    .writeIndex = 0,
+};
 
 //------------------------------------------------------------------------------
 // Function Declarations
@@ -108,11 +136,19 @@ void interrupt_handler(__attribute__((unused)) struct cpu_state cpu, u32int inte
     {
     case INTERRUPTS_KEYBOARD:
         callbacks.keyboard_event(interrupt);
+        Queue_push(&misc_ring,&interrupt,sizeof(interrupt));
         break;
     case INTERRUPTS_SYSCALL:
-        callbacks.syscall_event(interrupt,cpu.eax);
+        callbacks.syscall_event(interrupt,&cpu);
         break;
     default:
         break;
     }
+}
+
+int inp_pop()
+{
+    u32int inter;
+    Queue_pop(&misc_ring,&inter,sizeof(inter));
+    return inter;
 }
